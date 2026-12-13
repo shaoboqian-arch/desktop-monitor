@@ -1,0 +1,3 @@
+# 可选依赖：仅用于智谱 ZCode / WorkBuddy / 豆包本地凭据 AES-GCM 解密。
+# 未安装时不会崩溃：Antigravity / ChatGPT / DeepSeek Harness / Grok Bot / 磁盘 / 后台监控均零第三方依赖可用。
+cryptography>=41.0.0

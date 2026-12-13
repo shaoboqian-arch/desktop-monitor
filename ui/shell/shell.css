@@ -1,0 +1,566 @@
+/* shell.css — 桌面监控仪壳布局。颜色/圆角/玻璃一律用 design-tokens.css 变量，禁止另写一套 token。 */
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--text-1);
+  user-select: none;
+}
+.shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 200px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.shell[data-glass="standard"] { --glass-floor: rgba(0, 0, 0, 0.28); }
+.shell[data-glass="clear"] { --glass-floor: rgba(0, 0, 0, 0.18); }
+.shell[data-glass="solid"] {
+  --glass-floor: rgba(0, 0, 0, 0.96);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.resize-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  z-index: 40;
+  cursor: ew-resize;
+}
+.resize-edge-l { left: 0; }
+.resize-edge-r { right: 0; }
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px 6px;
+  flex: 0 0 auto;
+  -webkit-app-region: drag;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.brand h1 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-heading);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.brand-ext { color: var(--text-2); font-weight: 500; }
+
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.04);
+  -webkit-app-region: no-drag;
+}
+.seg-btn {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 560;
+  line-height: 1.2;
+  position: relative;
+}
+.seg-dot {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--quota-crit);
+  display: none;
+}
+.seg-btn[data-alert="warn"] .seg-dot { display: block; background: var(--quota-warn); }
+.seg-btn[data-alert="crit"] .seg-dot { display: block; background: var(--quota-crit); }
+
+.bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  -webkit-app-region: no-drag;
+}
+.bar-btn {
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-2);
+  padding: 0;
+}
+.bar-btn svg {
+  display: block;
+  transition: transform var(--duration-content, 220ms) var(--ease-island, cubic-bezier(0.22, 1, 0.36, 1));
+}
+.bar-btn:hover { color: var(--text-1); }
+.bar-btn-expand[aria-expanded="true"] svg { transform: rotate(180deg); }
+.bar-btn.is-refreshing {
+  background: var(--fill-pill-active);
+  color: var(--text-1);
+}
+.bar-btn.is-refreshing svg { animation: shell-spin 750ms linear infinite; }
+@keyframes shell-spin { to { transform: rotate(360deg); } }
+
+.edge-strip {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  width: 4px;
+  border-radius: var(--r-pill);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 45;
+  background: rgba(255, 255, 255, 0.36);
+  transition: opacity 160ms ease, background 200ms ease, box-shadow 200ms ease;
+}
+.shell.is-tucked-right .edge-strip { left: 1px; right: auto; }
+.shell.is-tucked-left .edge-strip { right: 1px; left: auto; }
+.shell.is-tucked .edge-strip {
+  opacity: 1;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.shell.is-tucked .bar,
+.shell.is-tucked .main,
+.shell.is-tucked .view-settings {
+  opacity: 0;
+  pointer-events: none;
+}
+.shell.is-tucked .resize-edge { pointer-events: none; }
+.bar-sep {
+  width: 1px;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.12);
+  margin: 0 2px;
+}
+.bar-btn-expand[hidden] { display: none !important; }
+
+.main {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+.panel {
+  position: absolute;
+  inset: 0;
+  display: none;
+  overflow: hidden;
+}
+.panel.is-active { display: block; }
+.panel-frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+/* 设置壳 */
+.view-settings {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  /* 设置层必须不透出底下的 iframe 内容：用 tokens 的实体面板底 --solid-panel（= --bg-top）。
+     z-index 35 高于内容区，仍低于左右 6px 拉宽热区（40），热区照常可用。 */
+  background: var(--solid-panel);
+  z-index: 35;
+  isolation: isolate;
+}
+/* 设置打开时把底下的模块内容隐藏，防止 iframe 合成层叠到设置层之上 */
+.shell.settings-open .main {
+  visibility: hidden;
+}
+.view-settings.is-open { display: flex; }
+.set-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+}
+.set-tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.04);
+  flex-wrap: wrap;
+}
+.set-tab {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 560;
+}
+.set-body {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 8px 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.set-card {
+  padding: 10px 12px;
+}
+.set-card h3 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-heading);
+}
+.set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  font-size: 11.5px;
+  color: var(--text-2);
+}
+.set-row strong { color: var(--text-1); font-weight: 560; }
+.set-hint {
+  font-size: 10.5px;
+  color: var(--text-3);
+  line-height: 1.45;
+  margin: 0;
+}
+.toggle {
+  appearance: none;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.16);
+  position: relative;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.toggle::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 160ms var(--ease-island);
+}
+.toggle[aria-checked="true"] { background: rgba(115, 249, 76, 0.55); }
+.toggle[aria-checked="true"]::after { transform: translateX(14px); }
+select.glass-select, select.tab-select {
+  appearance: none;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--fill-pill);
+  color: var(--text-1);
+  padding: 4px 10px;
+  font-size: 11px;
+}
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  background: rgba(0, 0, 0, 0.72);
+  color: var(--text-1);
+  font-size: 11px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-content) var(--ease-island);
+  z-index: 50;
+}
+.toast.is-show { opacity: 1; }
+
+/* 窄窗：分段文字保持横排，不把「额度」「后台」挤成上下两字 */
+.seg, .seg-btn, .bar-actions { flex-shrink: 0; }
+.seg-btn { white-space: nowrap; }
+@media (max-width: 300px) {
+  .bar { gap: 4px; padding-left: 6px; padding-right: 6px; }
+  .brand { display: none; }
+  .bar-btn { width: 22px; height: 22px; }
+  .bar-actions { gap: 2px; }
+  .seg-btn { padding: 4px 6px; }
+}
+
+/* 301 到 311：标题露出来会被截成「桌面监…」，藏到默认宽度 312 再显示 */
+@media (max-width: 311px) {
+  .brand { display: none; }
+}
+/* 设置分组在 200 到 219 不要把「关于」折到第二行 */
+@media (max-width: 219px) {
+  .set-head { padding-left: 6px; padding-right: 4px; gap: 4px; }
+  .set-tabs { flex-wrap: nowrap; }
+  .set-tab { padding: 4px 5px; font-size: 10px; white-space: nowrap; }
+}
+
+/* 后台设置补回的选项 */
+.set-help { display: block; margin-top: 2px; font-size: 10px; color: var(--text-3); font-weight: 400; }
+.set-seg { display: inline-flex; gap: 3px; flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; }
+.set-seg button {
+  appearance: none;
+  border: 0;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-2);
+  font-size: 10.5px;
+  cursor: pointer;
+}
+.set-seg button:hover { background: var(--fill-pill-hover); color: #fff; }
+.set-seg button.is-on { background: var(--fill-pill-active); color: #fff; }
+.set-list { display: flex; flex-direction: column; gap: 4px; margin: 4px 0 8px; }
+.set-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 11px;
+}
+.set-list-item button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  font-size: 10.5px;
+}
+.glossary {
+  margin: 8px 0 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-3);
+  font-size: 10.5px;
+}
+.glossary summary { cursor: pointer; color: var(--text-2); list-style: none; }
+.glossary summary::-webkit-details-marker { display: none; }
+.glossary dl { margin: 8px 0 2px; }
+.glossary dt { margin-top: 6px; color: var(--text-heading); font-weight: 600; }
+.glossary dd { margin: 2px 0 0; }
+
+/* 窄窗后台设置：选项名整行在上，按钮在下，避免「刷新间隔」竖着折 */
+@media (max-width: 260px) {
+  .set-row { flex-wrap: wrap; align-items: flex-start; }
+  .set-row > div:first-child { flex: 1 1 100%; min-width: 0; }
+  .set-row > strong { flex: 1 1 100%; }
+  .set-seg { width: 100%; justify-content: flex-start; }
+}
+
+/* 额度设置：自定义源、磁盘阈值、复制 MCP。沿用现有 token，不另写配色。 */
+.btn-mini-del {
+  appearance: none;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--fill-pill);
+  color: var(--text-2);
+  font-size: 10.5px;
+  padding: 2px 7px;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.quota-add, .quota-disks { margin-top: 4px; }
+.quota-add-toggle, .quota-actions button, .disk-add button, .mcp-actions button {
+  appearance: none;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--fill-pill);
+  color: var(--text-1);
+  font-size: 11px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+.quota-add-toggle { width: 100%; text-align: left; margin-top: 4px; }
+.quota-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+.quota-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 10.5px;
+  color: var(--text-3);
+}
+.quota-field[hidden] { display: none; }
+.quota-input, .quota-field select, .disk-num {
+  appearance: none;
+  border: 0;
+  border-radius: 8px;
+  background: var(--fill-pill);
+  color: var(--text-1);
+  padding: 4px 8px;
+  font-size: 11px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+.quota-actions, .mcp-actions, .disk-add, .disk-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.quota-sec {
+  margin: 8px 0 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-heading);
+}
+.disk-num { width: 48px; flex: 0 0 48px; }
+.disk-pct { font-size: 10px; color: var(--text-3); }
+.disk-add { margin-top: 6px; }
+.disk-add .quota-input { width: 52px; flex: 0 0 52px; }
+.disk-add button { flex: 1 1 auto; }
+.mcp-actions { margin-top: 6px; }
+.mcp-status {
+  width: 100%;
+  font-size: 10px;
+  color: var(--text-2);
+  margin-top: 2px;
+}
+.mcp-status.is-ok { color: var(--quota-ok); }
+.mcp-status.is-err { color: var(--quota-crit); }
+.set-row strong { min-width: 0; overflow-wrap: anywhere; }
+
+/* v3.1：额度/后台切换、设置分组切换，新内容 220ms 淡入。系统减少动态效果时关掉。 */
+@keyframes shell-content-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.panel.is-active.is-switching,
+.set-body.is-switching {
+  animation: shell-content-in var(--duration-content, 220ms) var(--ease-island, cubic-bezier(0.22, 1, 0.36, 1));
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel.is-active.is-switching,
+  .set-body.is-switching {
+    animation: none;
+  }
+}
+
+/* 刷新和 MCP：间隔与窗口页下拉同一行；MCP 展开行跟新增源同一套，去掉系统三角。 */
+.mcp-fold { margin-top: 6px; }
+.mcp-fold summary {
+  list-style: none;
+  cursor: pointer;
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+  appearance: none;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--fill-pill);
+  color: var(--text-1);
+  font-size: 11px;
+  padding: 5px 10px;
+}
+.mcp-fold summary::-webkit-details-marker { display: none; }
+.mcp-fold summary::marker { content: ""; }
+/* 顶部分段：共用 .seg 浅底轨道；未选中不铺自己的底，当前页保留选中底。不改切换功能。 */
+.seg .seg-btn,
+.seg .seg-btn:hover {
+  background: transparent;
+  box-shadow: none;
+}
+.seg .seg-btn.is-active,
+.seg .seg-btn[aria-selected="true"],
+.seg .seg-btn.is-active:hover,
+.seg .seg-btn[aria-selected="true"]:hover {
+  background: var(--fill-pill-active);
+  color: var(--text-1);
+}
+
+/* 顶部分段相对整个窗口水平居中，不跟左侧标题、右侧按钮的宽度走。 */
+.bar { position: relative; }
+.seg {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.bar-actions { margin-left: auto; }
+
+/* 中等窄窗仍按窗口居中。宽度不够放下正常大小的按钮时，不再把按钮和分段缩到很小。 */
+@media (max-width: 439px) and (min-width: 312px) {
+  .bar-btn { width: 22px; height: 22px; }
+  .bar-btn svg { width: 12px; height: 12px; }
+  .bar-actions { gap: 2px; }
+  .seg-btn { padding: 4px 6px; font-size: 11px; }
+  .seg { padding: 2px; }
+}
+
+/* 最小宽度保持一行：分段按窗口居中；刷新和设置在分段左侧，展开和关闭在分段右侧。四个按钮保持 22 像素，不占第二层。 */
+@media (max-width: 311px) {
+  .bar {
+    flex-wrap: nowrap;
+    align-items: center;
+    padding: 6px;
+    min-height: 34px;
+    box-sizing: border-box;
+  }
+  .brand { display: none; }
+  .seg {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .seg-btn { padding: 4px 8px; font-size: 11px; }
+  .seg { padding: 2px; }
+  .bar-actions {
+    display: contents;
+  }
+  .bar-sep { display: none; }
+  .bar-btn { width: 22px; height: 22px; }
+  .bar-btn svg { width: 12.5px; height: 12.5px; }
+  #refresh,
+  #settings-btn,
+  #expand,
+  #close {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  #refresh { left: 6px; }
+  #settings-btn { left: 31px; }
+  #expand { right: 31px; }
+  #close { right: 6px; }
+}

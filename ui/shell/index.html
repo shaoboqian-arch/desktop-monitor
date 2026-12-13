@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>桌面监控仪</title>
+  <link rel="stylesheet" href="design-tokens.css">
+  <link rel="stylesheet" href="shell.css">
+</head>
+<body>
+  <div class="shell lg-shell" id="shell" data-glass="clear" data-tab="quota">
+    <div class="resize-edge resize-edge-l" data-resize-edge="left" aria-hidden="true"></div>
+    <div class="resize-edge resize-edge-r" data-resize-edge="right" aria-hidden="true"></div>
+    <div class="edge-strip" id="edge-strip" title="移入或点击展开" aria-hidden="true"></div>
+
+    <header class="bar" id="drag">
+      <div class="brand" title="桌面监控仪">
+        <h1>桌面<span class="brand-ext">监控仪</span></h1>
+      </div>
+      <div class="seg" role="tablist" aria-label="分段">
+        <button type="button" class="seg-btn lg-pill is-active" id="tab-quota" role="tab" aria-selected="true" data-tab="quota">额度<span class="seg-dot" aria-hidden="true"></span></button>
+        <button type="button" class="seg-btn lg-pill" id="tab-proc" role="tab" aria-selected="false" data-tab="proc">后台<span class="seg-dot" aria-hidden="true"></span></button>
+      </div>
+      <div class="bar-actions" role="toolbar" aria-label="操作栏">
+        <button type="button" class="bar-btn lg-chrome-btn" id="refresh" aria-label="刷新当前页" title="刷新当前页">
+          <svg viewBox="0 0 16 16" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 8a5.2 5.2 0 1 1-1.4-3.55"></path><path d="M13.5 2.75v2.6h-2.6"></path></svg>
+        </button>
+        <button type="button" class="bar-btn lg-chrome-btn" id="settings-btn" aria-pressed="false" aria-label="设置" title="设置">
+          <svg viewBox="0 0 16 16" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2.2"></circle><path d="M8 2.2v1.35M8 12.45v1.35M3.9 3.9l.95.95M11.15 11.15l.95.95M2.2 8h1.35M12.45 8h1.35M3.9 12.1l.95-.95M11.15 4.85l.95-.95"></path></svg>
+        </button>
+        <button type="button" class="bar-btn lg-chrome-btn bar-btn-expand" id="expand" hidden aria-expanded="false" aria-label="展开或收起详情" title="展开或收起">
+          <svg viewBox="0 0 16 16" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.25 6.25 8 10l3.75-3.75"></path></svg>
+        </button>
+        <span class="bar-sep" aria-hidden="true"></span>
+        <button type="button" class="bar-btn lg-chrome-btn" id="close" aria-label="关闭" title="关闭">
+          <svg viewBox="0 0 16 16" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="main" id="main">
+      <section class="panel is-active" id="panel-quota" role="tabpanel" data-tab="quota">
+        <iframe scrolling="no" class="panel-frame" id="frame-quota" title="额度" src="../quota/index.html?embed=1"></iframe>
+      </section>
+      <section class="panel" id="panel-proc" role="tabpanel" data-tab="proc">
+        <iframe scrolling="no" class="panel-frame" id="frame-proc" title="后台" src="../proc/index.html?embed=1"></iframe>
+      </section>
+    </div>
+
+    <div class="view-settings" id="view-settings" aria-hidden="true">
+      <div class="set-head">
+        <div class="set-tabs" role="tablist" aria-label="设置分组">
+          <button type="button" class="set-tab lg-pill is-active" data-set-tab="window" role="tab" aria-selected="true">窗口</button>
+          <button type="button" class="set-tab lg-pill" data-set-tab="quota" role="tab" aria-selected="false">额度</button>
+          <button type="button" class="set-tab lg-pill" data-set-tab="proc" role="tab" aria-selected="false">后台</button>
+          <button type="button" class="set-tab lg-pill" data-set-tab="about" role="tab" aria-selected="false">关于</button>
+        </div>
+        <button type="button" class="bar-btn lg-chrome-btn" id="settings-back" aria-label="返回" title="返回">
+          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"></path></svg>
+        </button>
+      </div>
+      <div class="set-body" id="set-body"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="shell.js"></script>
+</body>
+</html>

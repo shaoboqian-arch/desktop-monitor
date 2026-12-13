@@ -1,0 +1,5 @@
+# 可选：在本机复制为 tests/public_safe.local.txt（已被 .gitignore 排除，不入库），
+# 每行写一个需要额外拦阻的本机敏感词、用户名、自定义项目名或内部代号（忽略 # 注释行）。
+# 示例：
+# my-private-username
+# my-internal-proxy

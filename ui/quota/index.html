@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <script>try{if(/(?:\?|&)embed=1(?:&|$)/.test(location.search))document.documentElement.classList.add("embed");}catch(e){}</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>余量监控仪</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="shell" id="shell">
+    <div class="resize-edge resize-edge-l" data-resize-edge="left" aria-hidden="true"></div>
+    <div class="resize-edge resize-edge-r" data-resize-edge="right" aria-hidden="true"></div>
+    <div class="edge-strip" id="edge-strip" aria-hidden="true"></div>
+    <header class="bar" id="drag">
+      <div class="bar-top">
+        <div class="brand" title="余量监控仪">
+          <svg class="brand-mark" viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+            <path d="M3.2 11.4a5.6 5.6 0 1 1 9.6 0" stroke="#34d399" stroke-width="1.65" stroke-linecap="round"></path>
+            <path d="M5.6 8h4.8M5.6 10.6h3.1" stroke="#38bdf8" stroke-width="1.45" stroke-linecap="round"></path>
+          </svg>
+          <h1>余量<span class="brand-ext">监控仪</span></h1>
+        </div>
+        <div class="bar-actions" role="toolbar" aria-label="操作栏">
+          <button type="button" class="bar-btn bar-btn-refresh" id="refresh" aria-label="刷新余量" title="刷新余量">
+            <svg viewBox="0 0 16 16" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M13.2 8a5.2 5.2 0 1 1-1.4-3.55"></path>
+              <path d="M13.5 2.75v2.6h-2.6"></path>
+            </svg>
+          </button>
+          <button type="button" class="bar-btn" id="settings-btn" aria-pressed="false" aria-label="设置与 MCP" title="设置与 MCP">
+            <svg viewBox="0 0 16 16" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="8" cy="8" r="2.2"></circle>
+              <path d="M8 2.2v1.35M8 12.45v1.35M3.9 3.9l.95.95M11.15 11.15l.95.95M2.2 8h1.35M12.45 8h1.35M3.9 12.1l.95-.95M11.15 4.85l.95-.95"></path>
+            </svg>
+          </button>
+          <button type="button" class="bar-btn bar-btn-toggle" id="toggle" aria-expanded="false" aria-label="展开详细面板" title="展开或收起">
+            <svg viewBox="0 0 16 16" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4.25 6.25 8 10l3.75-3.75"></path>
+            </svg>
+          </button>
+          <span class="bar-sep" aria-hidden="true"></span>
+          <button type="button" class="bar-btn bar-btn-close" id="close" aria-label="关闭" title="关闭">
+            <svg viewBox="0 0 16 16" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4.5 4.5l7 7M11.5 4.5l-7 7"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <p class="alerts-line" id="headline"></p>
+      <div class="minis" id="minis" aria-label="模型余量"></div>
+      <div class="disk-mod" id="disk-mod" aria-label="磁盘余量"></div>
+    </header>
+    <div class="panel-slot">
+      <section class="panel" id="panel">
+        <div class="view-main" id="view-main">
+          <div class="panel-meta">
+            <div class="meta-line">
+              <time id="last-all">—</time>
+              <div class="auto-row">
+                <span>自动 <span id="countdown">5m</span></span>
+                <button type="button" class="switch" id="auto" role="switch" aria-checked="true" aria-label="自动刷新">
+                  <span class="knob"></span>
+                </button>
+              </div>
+            </div>
+            <div class="meta-line">
+              <span>开机自启</span>
+              <button type="button" class="switch" id="autostart" role="switch" aria-checked="false" aria-label="开机自启">
+                <span class="knob"></span>
+              </button>
+            </div>
+          </div>
+          <p class="overall" id="overall"></p>
+          <div class="list" id="list"></div>
+          <footer class="foot">
+            <span>点卡片看详情 · 失败保旧值</span>
+          </footer>
+        </div>
+
+        <div class="view-settings" id="view-settings" hidden>
+          <div class="set-top">
+            <div class="seg-tabs" role="tablist" aria-label="设置分类">
+              <button type="button" class="seg-tab is-active" data-set-tab="sources" role="tab" aria-selected="true">源</button>
+              <button type="button" class="seg-tab" data-set-tab="general" role="tab" aria-selected="false">通用</button>
+              <button type="button" class="seg-tab" data-set-tab="mcp" role="tab" aria-selected="false">MCP</button>
+            </div>
+            <button type="button" class="bar-btn set-back-btn" id="settings-back" aria-label="返回" title="返回">
+              <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 3.5 5.5 8l4.5 4.5"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="set-body" id="set-body"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>

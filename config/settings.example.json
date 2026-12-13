@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "shell": {
+    "edgeHide": true,
+    "glass": "clear",
+    "defaultTab": "quota",
+    "rememberTab": true,
+    "autostart": false,
+    "defaultWidth": 312,
+    "minWidth": 200,
+    "maxWidth": 720
+  },
+  "quota": {
+    "version": 1,
+    "pollSeconds": 3600,
+    "showDisks": true,
+    "disks": [],
+    "sources": [
+      {
+        "id": "ag",
+        "kind": "builtin",
+        "enabled": true,
+        "short": "Antigravity",
+        "title": "Antigravity",
+        "color": "#a78bfa",
+        "note": "本机 agy CLI（Gemini + Claude）"
+      },
+      {
+        "id": "chatgpt",
+        "kind": "builtin",
+        "enabled": true,
+        "short": "ChatGPT / Codex",
+        "title": "ChatGPT / Codex",
+        "color": "#22c55e",
+        "note": "~/.codex/auth.json 官方接口"
+      },
+      {
+        "id": "workbuddy",
+        "kind": "builtin",
+        "enabled": true,
+        "short": "WorkBuddy",
+        "title": "WorkBuddy",
+        "color": "#60a5fa",
+        "note": "运行中进程内存恢复登录态"
+      },
+      {
+        "id": "doubao",
+        "kind": "builtin",
+        "enabled": true,
+        "short": "豆包",
+        "title": "豆包",
+        "color": "#38bdf8",
+        "note": "本机桌面端 Cookie 订阅额度"
+      },
+      {
+        "id": "zcode",
+        "kind": "builtin",
+        "enabled": true,
+        "short": "智谱 ZCode",
+        "title": "智谱 ZCode",
+        "color": "#818cf8",
+        "note": "Windows 凭据管理器解密取数"
+      },
+      {
+        "id": "deepseek",
+        "kind": "builtin",
+        "enabled": true,
+        "short": "DeepSeek Harness",
+        "title": "DeepSeek Harness",
+        "color": "#2dd4bf",
+        "note": "~/.dsh/.credentials.yaml 余额接口"
+      },
+      {
+        "id": "grok",
+        "kind": "builtin",
+        "enabled": true,
+        "short": "Grok Bot",
+        "title": "Grok Bot",
+        "color": "#e5e7eb",
+        "note": "本机周额度缓存"
+      }
+    ]
+  },
+  "proc": {
+    "refreshSec": 5,
+    "expandOnStart": false,
+    "showAdvice": true,
+    "showCpu": true,
+    "showMem": true,
+    "showTasks": true,
+    "showStartup": true,
+    "topCpu": 4,
+    "topMem": 5,
+    "burnCores": 0.2,
+    "minAgeMin": 30,
+    "allowKill": false,
+    "muted": []
+  }
+}
