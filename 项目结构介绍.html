@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="four-piece-generator" content="fde-four-piece-v1">
 <title>桌面监控仪（Desktop Monitor） · 项目结构介绍</title>
 <style>
 :root {
@@ -63,11 +64,13 @@ html, body {
   color: var(--t1);
   font-family: var(--font);
   font-size: 13px;
-  line-height: 1.6;
+  line-height: 1.62;
   -webkit-font-smoothing: antialiased;
 }
 .num, .mono { font-variant-numeric: tabular-nums; }
 .mono { font-family: var(--mono); font-size: 12px; }
+a { color: var(--info); text-decoration: none; }
+a:hover { text-decoration: underline; }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 22px 52px; }
 .topbar {
   display: flex;
@@ -91,8 +94,10 @@ h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
 .b-info { background: var(--info-bg); color: var(--info); }
 .b-ok { background: var(--ok-bg); color: var(--ok); }
 .b-warn { background: var(--warn-bg); color: var(--warn); }
+.b-muted { background: var(--pill); color: var(--t2); }
 .subtitle { margin-top: 6px; color: var(--t2); font-size: 13px; max-width: 780px; }
-.btn {
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.nav-link, .btn {
   appearance: none;
   border: 1px solid var(--line);
   background: var(--pill);
@@ -102,13 +107,15 @@ h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
   font-size: 12px;
   font-family: var(--font);
   cursor: pointer;
+  text-decoration: none;
   transition: background 0.16s var(--ease), transform 0.12s var(--ease);
 }
-.btn:hover { background: var(--card-hover); }
+.nav-link:hover, .btn:hover { background: var(--card-hover); text-decoration: none; }
+.nav-link.is-cur { background: var(--info-bg); color: var(--info); border-color: transparent; font-weight: 600; }
 .btn:active { transform: scale(0.98); }
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
   gap: 10px;
   margin-bottom: 18px;
 }
@@ -121,7 +128,7 @@ h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
   box-shadow: var(--shadow);
 }
 .kpi-k { color: var(--t3); font-size: 11px; margin-bottom: 4px; }
-.kpi-v { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.kpi-v { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; word-break: break-word; }
 .section {
   background: var(--panel);
   border-radius: var(--r-card);
@@ -137,21 +144,24 @@ h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
   font-weight: 700;
   letter-spacing: -0.01em;
 }
-.flow-grid {
+.prose p { margin: 0 0 8px; color: var(--t2); }
+.prose p:last-child { margin-bottom: 0; }
+.cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 10px;
 }
-.flow-card {
+.sub-card {
   background: var(--card);
   border-radius: var(--r-sm);
   padding: 12px 14px;
   border-top: 0.5px solid var(--rim-top);
   border-bottom: 0.5px solid var(--rim-bot);
 }
-.flow-step { font-size: 11px; font-weight: 600; color: var(--info); margin-bottom: 4px; }
-.flow-title { font-weight: 600; margin-bottom: 4px; }
-.flow-desc { color: var(--t2); font-size: 12px; }
+.sub-card h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--t1); }
+.sub-card ul { margin: 0; padding-left: 16px; color: var(--t2); font-size: 12px; }
+.sub-card li { margin: 3px 0; }
+.sub-card p { margin: 0; color: var(--t2); font-size: 12px; }
 pre.tree, pre.cmd {
   margin: 0;
   padding: 14px 16px;
@@ -164,8 +174,10 @@ pre.tree, pre.cmd {
   overflow-x: auto;
   color: var(--t1);
 }
+.cmd-block + .cmd-block { margin-top: 10px; }
+.cmd-label { font-size: 11px; color: var(--t3); margin-bottom: 4px; font-weight: 600; }
 .tbl-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; min-width: 560px; }
+table { width: 100%; border-collapse: collapse; min-width: 520px; }
 th {
   text-align: left;
   font-size: 11px;
@@ -182,10 +194,55 @@ td {
   color: var(--t2);
 }
 tr:last-child td { border-bottom: none; }
-td.mod { font-family: var(--mono); font-size: 12px; color: var(--t1); white-space: nowrap; }
+td.k-col { font-weight: 600; color: var(--t1); white-space: nowrap; }
+td.mono { font-family: var(--mono); font-size: 12px; color: var(--t1); white-space: nowrap; }
 ul.rules { margin: 0; padding-left: 18px; color: var(--t2); }
 ul.rules li { margin: 5px 0; }
+.notice {
+  background: var(--warn-bg);
+  color: var(--t1);
+  border-radius: var(--r-sm);
+  padding: 10px 14px;
+  font-size: 12px;
+  margin-bottom: 14px;
+}
+.notice b { color: var(--warn); }
+details.month-group {
+  background: var(--card);
+  border-radius: var(--r-sm);
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  border-top: 0.5px solid var(--rim-top);
+  border-bottom: 0.5px solid var(--rim-bot);
+}
+details.month-group summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--t1);
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.commit-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.commit-row {
+  display: grid;
+  grid-template-columns: 88px 74px 1fr;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 12px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.commit-row:first-child { border-top: none; padding-top: 0; }
+.c-date { font-family: var(--mono); color: var(--t3); font-variant-numeric: tabular-nums; }
+.c-hash { font-family: var(--mono); color: var(--info); font-variant-numeric: tabular-nums; }
+.c-msg { color: var(--t2); word-break: break-word; }
 .foot { margin-top: 16px; color: var(--t3); font-size: 11px; text-align: right; }
+@media (max-width: 640px) {
+  .commit-row { grid-template-columns: 1fr; gap: 2px; }
+}
 </style>
 </head>
 <body>
@@ -193,97 +250,63 @@ ul.rules li { margin: 5px 0; }
   <header class="topbar">
     <div>
       <div class="title-row">
-        <h1>桌面监控仪（Desktop Monitor）</h1>
+        <h1>桌面监控仪（Desktop Monitor） · 项目结构介绍</h1>
         <span class="badge b-info">#20-3</span>
         <span class="badge b-ok">V1.1.0</span>
-        <span class="badge b-ok">MIT 开源</span>
+        <span class="badge b-ok">公开</span>
       </div>
-      <div class="subtitle">融合「AI 额度」与「后台进程」双视图的 Windows 10/11 液态玻璃置顶悬浮 HUD，采用严格隐私配置分离设计。</div>
+      <div class="subtitle">把多平台 AI 额度监测与后台进程诊断融进一个液态玻璃置顶悬浮窗</div>
     </div>
-    <button type="button" class="btn" id="themeBtn">切换主题</button>
+    <nav class="actions" aria-label="四件套导航">
+      <a href="项目结构介绍.html" class="nav-link is-cur">项目结构介绍</a>
+      <a href="更新日志.html" class="nav-link">更新日志</a>
+      <a href="README.md" class="nav-link">README.md</a>
+      <button type="button" class="btn" id="themeBtn">切换主题</button>
+    </nav>
   </header>
 
-  <section class="kpi-grid"><div class="kpi"><div class="kpi-k">窗口宽度</div><div class="kpi-v">200px – 720px</div></div>
-    <div class="kpi"><div class="kpi-k">监控视图</div><div class="kpi-v">额度 + 后台双视图</div></div>
-    <div class="kpi"><div class="kpi-k">MCP 工具数</div><div class="kpi-v">8 个 stdio Tools</div></div>
-    <div class="kpi"><div class="kpi-k">开源协议</div><div class="kpi-v">MIT License</div></div></section>
-
-  <section class="section">
-    <h2>架构分层与核心链路</h2>
-    <div class="flow-grid"><div class="flow-card"><div class="flow-step">01 单一原生宿主</div><div class="flow-title">DesktopMonitorHost.cs</div><div class="flow-desc">WinForms + WebView2 透明浮窗，管理 Edge-Peek 贴边隐身、多屏位置记忆与非当前分页降频挂起。</div></div>
-      <div class="flow-card"><div class="flow-step">02 合并壳层</div><div class="flow-title">ui/shell/</div><div class="flow-desc">顶栏分段一键切换「额度」与「后台」，共享唯一一份 design-tokens.css（v3.1）与设置中心。</div></div>
-      <div class="flow-card"><div class="flow-step">03 额度视图</div><div class="flow-title">ui/quota/ + collect/</div><div class="flow-desc">并发只读采集 AI 模型额度与本机固定磁盘，未安装 cryptography 时自动优雅降级，内置 stdio MCP。</div></div>
-      <div class="flow-card"><div class="flow-step">04 后台视图</div><div class="flow-title">ui/proc/</div><div class="flow-desc">增量采样 CPU/内存与定时任务/自启，支持通过未跟踪的 names.local.js 扩展本机私有规则。</div></div></div>
+  <section class="kpi-grid">
+    <div class="kpi"><div class="kpi-k">技术栈</div><div class="kpi-v">C# WebView2 / Python / MCP</div></div>
+    <div class="kpi"><div class="kpi-k">设计定位</div><div class="kpi-v">桌面悬浮窗 · 双视图合并 · 液态玻璃</div></div>
+    <div class="kpi"><div class="kpi-k">当前里程碑</div><div class="kpi-v">V1.1.0（MIT 开源，Release v1.1.0）</div></div>
+    <div class="kpi"><div class="kpi-k">最近日期</div><div class="kpi-v">2026-12-15</div></div>
   </section>
 
-  <section class="section">
-    <h2>真实目录结构</h2>
-    <pre class="tree">desktop-monitor/
-├── assets/                          # 应用图标资源
-├── collect/
-│   ├── Collect-Quota.ps1            # PowerShell 额度采集入口
-│   ├── collect_sources.py           # 多平台只读并发采集脚本
-│   └── mcp_server.py                # 标准 stdio MCP Server（8 工具）
-├── config/
-│   └── settings.example.json        # 入仓默认设置模板（settings.json 已忽略）
-├── docs/
-│   ├── tokens-for-appendix.css      # 附录对照 CSS
-│   └── 用量统计面板-设计语言拆解-v3.1.md
-├── host/
-│   ├── lib/                         # WebView2 互操作库
-│   ├── DesktopMonitorHost.cs        # 合并版 WinForms + WebView2 原生宿主
-│   └── HOST_MERGE_NOTES.md          # 双宿主合并技术说明
-├── tests/
-│   ├── public_safe.local.example.txt
-│   └── verify_public_safe.py        # 开源隐私与跟踪清单静态门禁
+  <section class="section"><h2>项目简介</h2><div class="prose"><p>桌面监控仪（Desktop Monitor）是一款面向 Windows 10 / 11 的轻量级桌面置顶悬浮 HUD（200px–720px 可调宽度液态玻璃面板）。在一个浮窗内通过顶部分段一键切换 「额度」 与 「后台」 两大监控视图——既可只读采集多平台 AI 模型余量/余额与本机固定磁盘空间，也能以低开销查看处理器/内存排行、常驻后台程序、定时任务与开机自启项。</p><p>项目采用 隐私配置分离 设计：所有本机运行时配置、自定义私有进程规则与采集缓存均留在本地、不进入版本库；仓库内仅包含脱敏后的默认模板与合成示例。</p></div></section>
+  <section class="section"><h2>主要功能模块</h2><div class="cards-grid"><article class="sub-card"><h3>🧊 单一原生液态玻璃宿主（`DesktopMonitorHost.cs`）</h3><ul><li>C# WinForms + Edge WebView2 透明浮窗，遵循设计规范 设计语言拆解 v3.1 与统一样式基线 design-tokens.css</li><li>左右边缘原生拖拽调宽（默认 312px，范围 200px–720px）、高 DPI 自适应、多屏位置与宽度记忆（保存在 %LOCALAPPDATA%\DesktopMonitor\）</li><li>屏幕贴边自动隐身（Edge-Peek）：拖至屏幕最左/最右外边缘吸附，离开自动缩成半透明细边条，悬停或点击即可展开</li><li>开机自启开关：在「设置 → 窗口」内一键切换（Enable-Autostart.ps1）</li></ul></article><article class="sub-card"><h3>📊 「额度」视图（只读并发采集）</h3><ul><li>通过 Collect-Quota.ps1 与 collect_sources.py 本机只读并发采集：Antigravity（agy CLI）、ChatGPT / Codex、智谱 ZCode、WorkBuddy、豆包、DeepSeek Harness、Grok Bot，以及自定义 HTTP JSON / 命令源</li><li>自动盘符发现：默认自动枚举本机所有固定磁盘（C 盘默认 80% 告警，其余 90%），亦可在设置页按盘符覆写开关与阈值</li><li>优雅降级：未安装 cryptography 时，无需解密的监控源与磁盘、后台页面仍可正常运行，需解密项会清晰给出依赖提示</li></ul></article><article class="sub-card"><h3>⚙️ 「后台」视图（进程与自启诊断）</h3><ul><li>基于 judge.js 与 names.js 在宿主进程内增量采样处理器 / 内存 / 运行时长 / 窗口归属，非当前分页自动降频挂起</li><li>内置常见中文软件对照表（支持通过 ui/proc/names.local.js 追加私有规则）</li><li>默认纯只读；仅在「设置 → 后台」主动开启「允许在这里关闭程序」后，才可对「建议关闭」进程执行安全关闭与 3 秒 / 15 秒存活核实（自动跳过系统组件与本程序自身）</li></ul></article><article class="sub-card"><h3>🔌 标准 stdio MCP Server</h3><ul><li>内置标准 stdio MCP Server（mcp_server.py），支持设置页一键自检与复制 MCP 客户端配置</li></ul></article></div></section>
+  <section class="section"><h2>技术栈</h2><div class="tbl-wrap"><table><thead><tr><th>层级</th><th>技术选型</th></tr></thead><tbody><tr><td class="k-col">桌面宿主</td><td>C# WinForms + Edge WebView2（系统自带 .NET Framework 4.x 编译）</td></tr><tr><td class="k-col">界面与样式</td><td>HTML / CSS / JavaScript（Liquid Glass + design-tokens.css）</td></tr><tr><td class="k-col">额度采集与 MCP</td><td>PowerShell + Python 3.10–3.14（可选 cryptography&gt;=41.0.0）</td></tr><tr><td class="k-col">隐私门禁</td><td>tests/verify_public_safe.py + .gitignore 运行时隔离</td></tr></tbody></table></div></section>
+  <section class="section"><h2>项目目录结构</h2><pre class="tree">desktop-monitor/
+├── assets/                     # 应用图标资源
+├── collect/                    # 额度采集脚本（PowerShell / Python）与 stdio MCP Server
+├── config/                     # 默认配置模板（settings.example.json）
+├── docs/                       # Liquid Glass 设计规范与 Token 说明
+├── host/                       # WinForms + WebView2 宿主源码与运行库
+├── tests/                      # 隐私安全门禁脚本
 ├── ui/
-│   ├── shell/                       # 合并壳（design-tokens.css / shell.js / shell.css）
-│   ├── quota/                       # AI 额度与磁盘视图
-│   └── proc/                        # 后台进程视图（names.js + names.local.example.js）
-├── Start-DesktopMonitor.ps1         # 自动生成本地配置、编译并启动
-├── Enable-Autostart.ps1             # 开机自启配置脚本
-├── requirements.txt                 # 可选解密依赖（cryptography&gt;=41.0.0）
-├── VERSION                          # 版本号唯一真源（1.1.0）
-├── LICENSE                          # MIT 许可证
-└── 启动桌面监控仪.bat</pre>
-  </section>
-
-  <section class="section">
-    <h2>核心模块职责</h2>
-    <div class="tbl-wrap">
-      <table>
-        <thead><tr><th>模块 / 目录</th><th>职责说明</th><th>边界 / 关键产出</th></tr></thead>
-        <tbody><tr><td class="mod">host/DesktopMonitorHost.cs</td><td>单一原生透明宿主，统一承载双视图、边缘调宽与自启开关</td><td>编译产物落于已忽略目录 bin/</td></tr>
-          <tr><td class="mod">ui/shell/design-tokens.css</td><td>v3.1 液态玻璃 24 阶遮罩、白阶梯、语义风险色与圆角唯一令牌源</td><td>全窗口样式统一引用</td></tr>
-          <tr><td class="mod">collect/collect_sources.py</td><td>只读并发采集 AI 额度与自动发现本机固定盘符空间</td><td>缓存落于已忽略目录 data/</td></tr>
-          <tr><td class="mod">collect/mcp_server.py</td><td>标准 stdio MCP Server（protocol 2024-11-05，8 个 Tools）</td><td>支持 --self-test 离线自检</td></tr>
-          <tr><td class="mod">ui/proc/names.local.example.js</td><td>开源隐私分离模板：本地复制为 names.local.js 填入私人规则</td><td>本机文件被 .gitignore 拦截</td></tr>
-          <tr><td class="mod">tests/verify_public_safe.py</td><td>开源发版隐私门禁：检查敏感词、真实 SID、个人路径与跟踪清单</td><td>推送前必须全过</td></tr></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="section">
-    <h2>启动与验证入口</h2>
-    <pre class="cmd"># 1. 启动桌面监控仪（首次自动复制 settings.example.json 并编译宿主）
-powershell -NoProfile -ExecutionPolicy Bypass -File &quot;.\Start-DesktopMonitor.ps1&quot;
-
-# 2. 开源隐私与自检门禁
+│   ├── shell/                  # 合并壳（顶栏分段、设置中心、design-tokens.css）
+│   ├── quota/                  # 额度监控视图
+│   └── proc/                   # 后台进程视图与规则表
+├── Start-DesktopMonitor.ps1    # 编译与启动脚本
+├── Enable-Autostart.ps1        # 开机自启配置脚本
+├── 启动桌面监控仪.bat          # 双击启动入口
+├── VERSION                     # 版本号唯一真源
+└── README.md</pre></section>
+  <section class="section"><h2>运行与验证入口</h2><div class="cmd-block"><div class="cmd-label">操作说明 · 基本使用</div><pre class="cmd">git clone https://github.com/shaoboqian-arch/desktop-monitor.git
+   cd desktop-monitor
+   pip install -r requirements.txt</pre></div><div class="cmd-block"><div class="cmd-label">操作说明 · 基本使用</div><pre class="cmd">powershell -NoProfile -ExecutionPolicy Bypass -File &quot;.\Start-DesktopMonitor.ps1&quot;</pre></div><div class="cmd-block"><div class="cmd-label">开发指南 · 本地构建与验证</div><pre class="cmd"># 1. 隐私与跟踪清单门禁检查
 python tests/verify_public_safe.py
+
+# 2. MCP 服务自检
 python collect/mcp_server.py --self-test
-.\bin\DesktopMonitor.exe --close-selftest</pre>
-  </section>
 
-  <section class="section">
-    <h2>隐私与工程边界</h2>
-    <ul class="rules"><li>严格执行隐私配置分离：config/settings.json、ui/proc/names.local.js、data/ 与 bin/ 均已在 .gitignore 排除，绝不进仓。</li>
-      <li>每次提交或发布前必须通过 tests/verify_public_safe.py 全量跟踪文件门禁扫描。</li></ul>
-  </section>
+# 3. 宿主关闭流程安全自测
+.\bin\DesktopMonitor.exe --close-selftest</pre></div></section>
+  <section class="section"><h2>使用边界与隐私红线</h2><ul class="rules"><li>运行要求 Windows 10（1809+）或 Windows 11 x64，以及 Microsoft Edge WebView2 Runtime（Windows 11 通常自带；仅使用「后台」视图时无需 Python）。</li><li>所有采集脚本与诊断视图默认只读，绝不将 Token、Cookie、API Key 或私有命令行写入仓库。</li><li>后台关闭进程功能默认关闭，系统、驱动与安全软件进程不会被列为可关闭建议。</li><li>许可证：本项目采用 MIT 许可证 开源。</li></ul></section>
 
-  <div class="foot">桌面监控仪（Desktop Monitor） · 离线单文件项目结构介绍 · 生成于 2026-12-15</div>
+  <div class="foot">#20-3 桌面监控仪 · 同源四件套（fde-four-piece-v1）· 依据仓内真实 README 与台账生成</div>
 </div>
 <script>
-const KEY = "struct_intro_theme";
+const KEY = "fde_four_piece_theme";
 function applyTheme(t) {
   document.documentElement.setAttribute("data-theme", t);
   localStorage.setItem(KEY, t);
