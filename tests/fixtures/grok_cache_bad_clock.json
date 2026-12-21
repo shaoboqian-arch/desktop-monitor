@@ -1,0 +1,12 @@
+{
+  "value": {
+    "kind": "present",
+    "reading": {
+      "readAtMs": 1e+20,
+      "usage": {
+        "percentUsed": 10,
+        "nextResetMs": 1736294400000
+      }
+    }
+  }
+}

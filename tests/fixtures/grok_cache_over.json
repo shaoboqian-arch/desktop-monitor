@@ -1,0 +1,11 @@
+{
+  "value": {
+    "kind": "present",
+    "reading": {
+      "usage": {
+        "percentUsed": 130,
+        "prepaidBalanceCents": 0
+      }
+    }
+  }
+}

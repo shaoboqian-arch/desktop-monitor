@@ -1,0 +1,39 @@
+{
+  "code": 200,
+  "msg": "ok",
+  "data": {
+    "level": "pro",
+    "limits": [
+      {
+        "type": "TIME_LIMIT",
+        "unit": 3,
+        "number": 5,
+        "usage": 100,
+        "remaining": 80,
+        "currentValue": 20,
+        "percentage": 20,
+        "nextResetTime": 1735689600
+      },
+      {
+        "type": "CREDIT_LIMIT",
+        "unit": 3,
+        "number": 5,
+        "usage": 200,
+        "remaining": 50,
+        "currentValue": 150,
+        "percentage": 75,
+        "nextResetTime": 1735689600
+      },
+      {
+        "type": "CREDIT_LIMIT",
+        "unit": 6,
+        "number": 1,
+        "usage": 1000,
+        "remaining": 0,
+        "currentValue": 1000,
+        "percentage": 100,
+        "nextResetTime": 1736294400
+      }
+    ]
+  }
+}

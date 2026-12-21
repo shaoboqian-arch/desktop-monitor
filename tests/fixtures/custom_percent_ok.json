@@ -1,0 +1,8 @@
+{
+  "quota": {
+    "left": 25,
+    "used": 75,
+    "total": 100,
+    "plan": "Percent"
+  }
+}

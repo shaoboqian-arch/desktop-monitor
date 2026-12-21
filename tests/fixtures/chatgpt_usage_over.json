@@ -1,0 +1,10 @@
+{
+  "plan": "PRO",
+  "rate_limit": {
+    "primary_window": {
+      "used_percent": 150,
+      "limit_window_seconds": 21600,
+      "reset_at": "not-a-time"
+    }
+  }
+}

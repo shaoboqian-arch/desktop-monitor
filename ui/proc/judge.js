@@ -31,7 +31,7 @@
     "searchindexer", "searchfilterhost", "searchprotocolhost", "textinputhost", "tabtip", "chsime", "ctfmon",
     "applicationframehost", "audiodg", "spoolsv", "wmiprvse", "wmiapsrv", "unsecapp", "aggregatorhost",
     "securityhealthsystray", "securityhealthservice", "securityhealthhost", "smartscreen", "systemsettings",
-    "userooobebroker", "backgroundtaskhost", "procmonitor", "quotamonitor"
+    "userooobebroker", "backgroundtaskhost", "procmonitor", "quotamonitor", "desktopmonitor"
   ]);
 
   const KEEP_WHY = {

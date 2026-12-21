@@ -1,0 +1,12 @@
+{
+  "code": 0,
+  "data": {
+    "Packages": [
+      {
+        "CycleRemainCapacity": 0,
+        "CycleTotalCapacity": 0,
+        "CycleUsedCapacity": 0
+      }
+    ]
+  }
+}

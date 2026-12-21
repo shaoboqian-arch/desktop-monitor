@@ -1,0 +1,14 @@
+{
+  "balance_infos": [
+    {
+      "currency": "CNY",
+      "total_balance": "0",
+      "granted_balance": "0"
+    },
+    {
+      "currency": "USD",
+      "total_balance": "2",
+      "granted_balance": "0.5"
+    }
+  ]
+}

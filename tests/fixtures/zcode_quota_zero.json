@@ -1,0 +1,17 @@
+{
+  "code": 200,
+  "data": {
+    "level": "lite",
+    "limits": [
+      {
+        "type": "CREDIT_LIMIT",
+        "unit": 3,
+        "number": 5,
+        "usage": 100,
+        "remaining": 0,
+        "currentValue": 100,
+        "percentage": 100
+      }
+    ]
+  }
+}

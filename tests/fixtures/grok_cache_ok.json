@@ -1,0 +1,14 @@
+{
+  "value": {
+    "kind": "present",
+    "reading": {
+      "readAtMs": 1735689600000,
+      "usage": {
+        "percentUsed": 12.5,
+        "nextResetMs": 1736294400000,
+        "unifiedPlanName": "MockPlan",
+        "prepaidBalanceCents": 250
+      }
+    }
+  }
+}

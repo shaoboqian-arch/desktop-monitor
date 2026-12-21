@@ -15,6 +15,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
+FORBIDDEN_TRACKED_PREFIXES = ("data/", "collect/data/")
+
 FORBIDDEN_TRACKED = {
     "config/settings.json",
     "config/proc.settings.json",
@@ -89,7 +91,10 @@ def main() -> int:
     tracked_set = set(tracked)
     errors: list[str] = []
 
-    leaked = sorted(tracked_set & FORBIDDEN_TRACKED)
+    leaked = sorted(
+        (tracked_set & FORBIDDEN_TRACKED)
+        | {rel for rel in tracked if any(rel.startswith(pfx) for pfx in FORBIDDEN_TRACKED_PREFIXES)}
+    )
     if leaked:
         errors.append(f"禁止入库的本地文件仍在 Git 跟踪中: {', '.join(leaked)}")
 

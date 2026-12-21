@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  offline-tests:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run Python offline unit tests (0 ResourceWarning)
+        run: python -W error::ResourceWarning -m unittest discover -s tests -v
+
+      - name: Run Node judge & names tests
+        run: node tests/judge.test.js
+
+      - name: Run PowerShell offline close-flow & syntax tests
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tests/close-flow.test.ps1
+
+      - name: Run public-safe privacy gate
+        run: python tests/verify_public_safe.py

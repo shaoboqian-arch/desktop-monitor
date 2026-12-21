@@ -1,0 +1,26 @@
+{
+  "data": {
+    "Response": {
+      "Data": {
+        "Accounts": [
+          {
+            "CycleCapacityRemain": 0,
+            "DeductionEndTime": "2099-01-01 00:00:00"
+          },
+          {
+            "CycleCapacityRemain": 12,
+            "DeductionEndTime": "2099-06-01 08:30:00"
+          },
+          {
+            "CycleCapacityRemain": 4,
+            "CycleEndTime": "2099-03-01 09:00:00"
+          },
+          {
+            "CycleCapacityRemain": 9,
+            "DeductionEndTime": "2001-01-01 00:00:00"
+          }
+        ]
+      }
+    }
+  }
+}

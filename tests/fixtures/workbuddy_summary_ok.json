@@ -1,0 +1,19 @@
+{
+  "code": 0,
+  "data": {
+    "IsPaidUser": true,
+    "SubscriptionPackageName": "专业版",
+    "Packages": [
+      {
+        "CycleRemainCapacity": 30,
+        "CycleTotalCapacity": 100,
+        "CycleUsedCapacity": 70,
+        "SubscriptionPackageName": "专业版"
+      },
+      {
+        "CycleRemainCapacity": "bad",
+        "CycleTotalCapacity": null
+      }
+    ]
+  }
+}

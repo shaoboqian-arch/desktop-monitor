@@ -1,0 +1,33 @@
+{
+  "code": 0,
+  "data": {
+    "biz_code": 0,
+    "biz_data": {
+      "normal_wallets": [
+        {
+          "currency": "USD",
+          "balance": "3"
+        },
+        {
+          "currency": "CNY",
+          "balance": "12.5"
+        }
+      ],
+      "bonus_wallets": [
+        {
+          "currency": "CNY",
+          "balance": "1.25"
+        }
+      ],
+      "total_costs": [
+        {
+          "currency": "CNY",
+          "amount": "4.5"
+        }
+      ],
+      "profile": {
+        "display_name": "mock-user"
+      }
+    }
+  }
+}

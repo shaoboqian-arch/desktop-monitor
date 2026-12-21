@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": "chatgpt",
+      "kind": "builtin",
+      "enabled": false
+    },
+    {
+      "kind": "http_json"
+    },
+    {
+      "id": "mock-http",
+      "kind": "http_json",
+      "enabled": true,
+      "url": "https://example.test/quota",
+      "valuePath": "data.balance"
+    },
+    {
+      "id": "ag",
+      "kind": "builtin",
+      "enabled": true
+    }
+  ]
+}
