@@ -1016,21 +1016,19 @@ def _collect_workbuddy() -> dict[str, Any]:
         sub_name = "付费版" if summary_data.get("IsPaidUser") else "体验版"
     extra = f"已用 {fmt_num(used_sum, 2)}"
 
-    win: dict[str, Any] = {
-        "label": "账户",
-        "remaining": rem_pct,
-        "remainingText": f"剩余 {int(round(remain_sum))} / {int(round(total_sum))} 积分",
-        "untilVerb": "到期",
-        "extra": extra,
-    }
+    remain_str = str(int(round(remain_sum)))
+    total_str = str(int(round(total_sum)))
+    note = f"总额 {total_str} 积分 · 已用 {fmt_num(used_sum, 2)} · 剩 {fmt_num(rem_pct)}%"
     if earliest_iso:
-        win["resetAt"] = earliest_iso
-        win["notePrefix"] = f"最近一笔 {fmt_md_hm(earliest_iso)} 到期"
+        note += f" · 最近一笔 {fmt_md_hm(earliest_iso)} 到期"
 
     out: dict[str, Any] = {
         "ok": True,
         "fetched": now_iso(),
-        "windows": [win],
+        "balanceText": f"{remain_str}积分",
+        "balanceHtml": f"余额 <b>{remain_str} 积分</b>",
+        "miniLabel": f"余额 {remain_str} 积分",
+        "note": note,
     }
     if sub_name:
         out["plan"] = sub_name
@@ -1393,6 +1391,16 @@ def collect_deepseek() -> dict[str, Any]:
     return {"ok": False, "reason": "DeepSeek 平台与 OpenAPI 余额接口均未能取数（令牌可能已过期）"}
 
 
+def _win_long_path(path: Path | str) -> str:
+    s = str(path)
+    if os.name == "nt":
+        abs_s = os.path.abspath(s)
+        if not abs_s.startswith("\\\\?\\") and len(abs_s) >= 240:
+            return "\\\\?\\" + abs_s
+        return abs_s
+    return s
+
+
 # =====================================================================
 # 6. Grok Bot（明文缓存）
 # =====================================================================
@@ -1401,25 +1409,54 @@ def collect_grok() -> dict[str, Any]:
     if not cache_dir.exists():
         return {"ok": False, "reason": "未找到 Grok Bot 缓存目录"}
 
-    candidates: list[Path] = []
-    for p in cache_dir.glob("*.blob"):
-        stem = p.stem.upper()
-        pad = (-len(stem)) % 8
-        if pad:
-            stem += "=" * pad
-        try:
-            decoded = base64.b32decode(stem, casefold=True).decode("utf-8", errors="ignore")
-            if decoded.endswith(".weekly-usage.cache"):
-                candidates.append(p)
-        except Exception:
-            continue
+    dir_long = _win_long_path(cache_dir)
+    try:
+        names = os.listdir(dir_long)
+    except OSError:
+        return {"ok": False, "reason": "读取 Grok Bot 缓存目录失败"}
+
+    candidates: list[tuple[float, str, str]] = []
+    for name in names:
+        low = name.lower()
+        full = os.path.join(dir_long, name)
+        if low.endswith(".kblob"):
+            try:
+                st = os.stat(full)
+                with open(full, "r", encoding="utf-8", errors="ignore") as f:
+                    first_line = f.readline()
+                    rest = f.read()
+                try:
+                    key = json.loads(first_line)
+                except Exception:
+                    key = first_line.strip().strip('"')
+                if isinstance(key, str) and key.endswith(".weekly-usage.cache"):
+                    candidates.append((st.st_mtime, "kblob", rest))
+            except Exception:
+                continue
+        elif low.endswith(".blob"):
+            stem = os.path.splitext(name)[0].upper()
+            pad = (-len(stem)) % 8
+            if pad:
+                stem += "=" * pad
+            try:
+                decoded = base64.b32decode(stem, casefold=True).decode("utf-8", errors="ignore")
+                if decoded.endswith(".weekly-usage.cache"):
+                    st = os.stat(full)
+                    candidates.append((st.st_mtime, "blob", full))
+            except Exception:
+                continue
 
     if not candidates:
         return {"ok": False, "reason": "未找到 Grok Bot 周额度缓存文件"}
 
-    latest = max(candidates, key=lambda x: x.stat().st_mtime)
+    latest_mtime, kind, payload_or_path = max(candidates, key=lambda x: x[0])
     try:
-        data = json.loads(latest.read_text(encoding="utf-8"))
+        if kind == "kblob":
+            raw_json = payload_or_path
+        else:
+            with open(payload_or_path, "r", encoding="utf-8") as f:
+                raw_json = f.read()
+        data = json.loads(raw_json)
         val = data.get("value") or {}
         if val.get("kind") != "present":
             return {"ok": False, "reason": "Grok Bot 缓存当前无有效读数"}
@@ -1435,8 +1472,13 @@ def collect_grok() -> dict[str, Any]:
     used = round(max(0.0, min(100.0, used_raw)), 1)
     rem = round(max(0.0, min(100.0, 100.0 - used)), 1)
     reset_iso = to_iso(usage.get("nextResetMs"))
-    read_iso = to_iso(reading.get("readAtMs")) or datetime.fromtimestamp(latest.stat().st_mtime, tz=LOCAL_TZ).isoformat(timespec="seconds")
-    plan = str(usage.get("unifiedPlanName") or usage.get("grokPlanLabel") or "").strip()
+    read_iso = to_iso(reading.get("readAtMs")) or datetime.fromtimestamp(latest_mtime, tz=LOCAL_TZ).isoformat(timespec="seconds")
+    unified = str(usage.get("unifiedPlanName") or "").strip()
+    label = str(usage.get("grokPlanLabel") or "").strip()
+    if (not unified or unified.lower() == "free") and label and label.lower() != "free":
+        plan = label
+    else:
+        plan = unified or label
     prepaid = (to_num(usage.get("prepaidBalanceCents")) or 0.0) / 100.0
 
     extra = f"本周已用 {fmt_num(used)}%"

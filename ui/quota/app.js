@@ -44,8 +44,9 @@
         title: "WorkBuddy",
         icon: "icons/workbuddy.png",
         tone: "wb",
-        miniKind: "missing",
+        miniKind: "balance",
         miniText: "待刷新",
+        miniLabel: "余额待刷新",
         miniAlert: false
       },
       {
@@ -129,7 +130,9 @@
       who: "WorkBuddy",
       status: "待刷新",
       fetched: "",
-      kind: "missing",
+      kind: "balance",
+      balanceHtml: "余额 <b>待刷新</b>",
+      note: "等待本机 WorkBuddy 积分接口取数",
       windows: [],
       detail: "等待本机 WorkBuddy 计费接口取数。"
     },
@@ -406,20 +409,28 @@
   function syncAgMini() {
     const ag = SNAPSHOT.sources.find((s) => s.id === "ag");
     if (!ag) return;
+    const claude = ITEMS.find((i) => i.id === "ag-claude");
     const gemini = ITEMS.find((i) => i.id === "ag-gemini");
-    const windows = ((gemini && gemini.windows) || []).filter((w) => !w.noBar && !w.stale && typeof w.remaining === "number");
-    if (!windows.length) {
+    const claudeWins = ((claude && claude.windows) || []).filter((w) => !w.noBar && !w.stale && typeof w.remaining === "number");
+    const geminiWins = ((gemini && gemini.windows) || []).filter((w) => !w.noBar && !w.stale && typeof w.remaining === "number");
+    const claudeLow = lowestRemaining(claudeWins);
+    const geminiLow = lowestRemaining(geminiWins);
+    const validLows = [claudeLow, geminiLow].filter((n) => typeof n === "number");
+    if (!validLows.length) {
       ag.miniKind = "missing";
       ag.miniText = "未取到";
       ag.miniWindows = [];
       ag.miniAlert = false;
       return;
     }
-    const low = lowestRemaining(windows);
-    ag.miniKind = "bar";
-    ag.miniWindows = windows.map((w) => ({ label: w.label, remaining: w.remaining, color: remainingColor(w.remaining) }));
+    const low = Math.min.apply(null, validLows);
+    ag.miniKind = "dual";
+    ag.miniWindows = [
+      { label: "Claude / GPT", remaining: claudeLow, color: remainingColor(claudeLow) },
+      { label: "Gemini", remaining: geminiLow, color: remainingColor(geminiLow) }
+    ];
     ag.miniRemaining = low;
-    ag.miniAlert = low != null && low <= 20;
+    ag.miniAlert = low <= 20;
     ag.tone = "gemini";
   }
 
@@ -659,6 +670,7 @@
     }
     if (src.balanceText || src.balanceHtml) {
       item.kind = "balance";
+      item.windows = [];
       item.status = "已接入";
       item.fetched = src.fetched || attemptedAt;
       item.plan = nextPlan;
@@ -1106,21 +1118,19 @@
     const name = s.title || s.short;
     const lines = [name];
     if (s.id === "ag" || s.miniKind === "dual") {
-      const wins = s.miniWindows || [];
-      if (wins.length) {
-        wins.forEach((w) => {
-          lines.push("Gemini " + w.label + " 剩余 " + w.remaining + "%");
-        });
-      } else {
-        const item = ITEMS.find((i) => i.id === "ag-gemini");
-        if (item && item.windows) {
-          item.windows.forEach((w) => {
-            let line = "Gemini " + w.label + " " + (w.remainingText || "");
+      [["ag-claude", "Claude / GPT"], ["ag-gemini", "Gemini"]].forEach((pair) => {
+        const item = ITEMS.find((i) => i.id === pair[0]);
+        const wins = (item && item.windows) || [];
+        if (wins.length) {
+          wins.forEach((w) => {
+            let line = pair[1] + " " + w.label + " " + (w.remainingText || "");
             if (w.notePrefix) line += " · " + w.notePrefix;
             lines.push(line);
           });
+        } else {
+          lines.push(pair[1] + " 未取到");
         }
-      }
+      });
     } else {
       const item = ITEMS.find((i) => i.id === s.id);
       if (item && item.plan) lines[0] = name + " · " + item.plan;

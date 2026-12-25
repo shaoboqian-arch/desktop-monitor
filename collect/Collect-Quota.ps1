@@ -211,6 +211,7 @@ function New-Window($label, $remaining, $resetAt) {
         remaining = $remaining
     }
     if ($resetAt) { $win.resetAt = $resetAt }
+    elseif ([double]$remaining -ge 99.9) { $win.extra = "满额未触发计时" }
     else { $win.extra = "接口未给重置时间" }
     return $win
 }
@@ -302,6 +303,8 @@ function Read-Bucket($bucket, [DateTime]$fetchedUtc, [string]$id, $diag) {
     $disabled = Get-Prop $bucket @("disabled")
     if ($disabled -eq $true) { return $null }
     $remain = Find-Remaining $bucket
+    $rawReset = Get-Prop $bucket @("resetAt", "reset_at", "resetTime", "reset_time", "resetsAt", "nextReset", "next_reset", "resetsIn", "resets_in", "resetIn", "countdown", "timeRemaining", "remainingTime")
+    $hasRawReset = ($null -ne $rawReset) -and (-not [string]::IsNullOrWhiteSpace([string]$rawReset))
     $reset = Find-Reset $bucket ([TimeZoneInfo]::ConvertTimeFromUtc($fetchedUtc, [TimeZoneInfo]::Local))
     $label = Get-WindowLabel $bucket $reset $fetchedUtc
     if (-not $label) {
@@ -312,13 +315,12 @@ function Read-Bucket($bucket, [DateTime]$fetchedUtc, [string]$id, $diag) {
         if ($id -and $diag -and -not $diag.ContainsKey($id)) { $diag[$id] = "missing-remaining" }
         return $null
     }
-    $resetMissing = [string]::IsNullOrWhiteSpace($reset)
-    if (-not $resetMissing -and -not (Test-ValidReset $reset)) {
+    if (-not $hasRawReset) {
+        return (New-Window $label $remain $null)
+    }
+    if (-not (Test-ValidReset $reset)) {
         if ($id -and $diag -and -not $diag.ContainsKey($id)) { $diag[$id] = "invalid-reset" }
         return $null
-    }
-    if ($resetMissing) {
-        return (New-Window $label $remain $null)
     }
     if (Test-SlidingFull $remain $reset $label $fetchedUtc) {
         if ($id -and $diag -and -not $diag.ContainsKey($id)) { $diag[$id] = "sliding-full" }

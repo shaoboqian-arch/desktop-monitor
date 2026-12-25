@@ -498,11 +498,13 @@ class WorkbuddyTests(IsolatedTest):
             got = cs.collect_workbuddy()
         self.assertTrue(got["ok"])
         self.assertEqual(got["plan"], "专业版")
-        self.assertEqual(got["windows"][0]["remaining"], 30.0)
-        self.assertEqual(got["windows"][0]["remainingText"], "剩余 30 / 100 积分")
-        self.assertEqual(got["windows"][0]["extra"], "已用 70")
-        self.assertEqual(got["windows"][0]["resetAt"], "2099-03-01T09:00:00+08:00")
-        self.assertEqual(got["windows"][0]["untilVerb"], "到期")
+        self.assertEqual(got["balanceText"], "30积分")
+        self.assertEqual(got["balanceHtml"], "余额 <b>30 积分</b>")
+        self.assertEqual(got["miniLabel"], "余额 30 积分")
+        self.assertIn("总额 100 积分", got["note"])
+        self.assertIn("已用 70", got["note"])
+        self.assertIn("最近一笔 03/01 09:00 到期", got["note"])
+        self.assertNotIn("windows", got)
         self.assertIn("copilot.tencent.com", calls[0].full_url)
         self.assertIn("workbuddy.cn", calls[1].full_url)
         assert_scrubbed(self, got)
@@ -803,6 +805,38 @@ class GrokTests(IsolatedTest):
         self.assertTrue(recovered["ok"])
         self.assertEqual(recovered["windows"][0]["remaining"], 90.0)
         self.assertTrue(recovered["fetched"].endswith("+08:00"))
+
+    def test_kblob_two_line_format_and_plan_priority(self):
+        folder = self._dir()
+        blob_path = self._blob(load_json("grok_cache_ok.json"))
+        old_t = time.time() - 60
+        os.utime(blob_path, (old_t, old_t))
+        kblob_path = folder / "mockkey12345.kblob"
+        payload = {
+            "schemaVersion": 3,
+            "value": {
+                "kind": "present",
+                "reading": {
+                    "usage": {
+                        "percentUsed": 46.4,
+                        "nextResetMs": 1798620134831,
+                        "prepaidBalanceCents": 0,
+                        "grokPlanLabel": "X Premium+",
+                        "unifiedPlanName": "Free",
+                    },
+                    "readAtMs": 1798163220773,
+                },
+            },
+        }
+        kblob_path.write_text(
+            '"sand.client.slice.account.grok%7Cmock.weekly-usage.cache"\n' + json.dumps(payload),
+            encoding="utf-8",
+        )
+        got = cs.collect_grok()
+        self.assertTrue(got["ok"])
+        self.assertEqual(got["plan"], "X Premium+")
+        self.assertEqual(got["windows"][0]["remaining"], 53.6)
+        self.assertEqual(got["windows"][0]["extra"], "本周已用 46.4%")
 
 
 class CustomSourceTests(IsolatedTest):
